@@ -33,7 +33,7 @@ Steps one to three need only this plugin. Steps four and five fall back to plain
 Paste a BV id. The plugin downloads the 360p stream for its audio, runs Whisper on this machine, writes the transcript next to the note it then generates. Everything is anonymous: no Bilibili account, no audio upload, no dependence on the site's subtitles, which are empty for most videos anyway.
 
 ```
-BV id → 360p download → local transcription → model → note + transcript
+BV id → 360p download → local transcription (video deleted right after) → model → note + transcript
 ```
 
 The note follows the video, not a template: uploader chapters when they exist, otherwise sections cut from the transcript's own order. A marker at the top of the note says the source was speech recognition, because names may be mis-heard.
@@ -164,7 +164,7 @@ dsh plugin --profile <profile> add github:Aoligei43211/dsh-bilibili-noter
 粘贴一个 BV 号。插件下载 360p 流（只为取声），在本机跑 Whisper，把逐字稿写在同目录，再生成笔记。全程匿名：不登录 B 站、不上传音频、不依赖站方字幕 —— 而站方字幕对绝大多数视频本来就是空的。
 
 ```
-BV 号 → 360p 下载 → 本地转写 → 模型 → 笔记 + 逐字稿
+BV 号 → 360p 下载 → 本地转写（视频转完即删） → 模型 → 笔记 + 逐字稿
 ```
 
 笔记跟着视频走，不套模板：有 UP 主章节就用章节，没有就按逐字稿的讲解顺序切小节。笔记开头会标明来源是语音识别，因为人名可能听错。
