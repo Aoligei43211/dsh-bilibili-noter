@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Bilibili video noter">
+  <rect x="6" y="14" width="52" height="38" rx="9" fill="#1f2430"/>
+  <rect x="6" y="14" width="52" height="38" rx="9" fill="none" stroke="#ff6b81" stroke-width="2.5"/>
+  <path d="M24 24.5c-.8 0-1.5.7-1.5 1.5v14c0 .8.7 1.5 1.5 1.5h.3c.3 0 .6-.1.9-.3l11-7c.6-.4.8-1.2.4-1.8-.1-.2-.2-.3-.4-.4l-11-7c-.3-.2-.6-.3-.9-.3H24z" fill="#ff6b81"/>
+  <path d="M40 25.5h11M40 31.5h8M40 37.5h11" stroke="#e8ecf4" stroke-width="2.4" stroke-linecap="round"/>
+  <circle cx="50" cy="47" r="5.5" fill="#ff6b81"/>
+  <circle cx="50" cy="47" r="2" fill="#1f2430"/>
+</svg>
