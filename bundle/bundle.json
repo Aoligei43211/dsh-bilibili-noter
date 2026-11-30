@@ -9,8 +9,9 @@
   "target": {
     "dsh": "0.2.1-rc.3",
     "dshRange": ">=0.1.5-rc.2 <0.3.0-0",
-    "os": "windows",
-    "arch": "x64",
+    "os": "any",
+    "arch": "any",
+    "osNote": "darwin / linux / win32 都跑得通：下载走 curl（Windows 用 curl.exe，其余用 curl），虚拟环境 python 按平台取 Scripts/python.exe 或 bin/python，Obsidian 配置目录按平台探测。procedure.md 只写了 Windows 命令，macOS / Linux 的等价命令见其中「非 Windows」一节。",
     "node": ">=22"
   },
   "source": {

@@ -8,7 +8,7 @@
  *  4. 双链只指向真实存在的笔记标题，避免 Obsidian 里出现死链。
  */
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
-import { dirname, join, relative } from 'node:path'
+import { dirname, join, relative, sep } from 'node:path'
 import { homedir } from 'node:os'
 import { generate } from './llm.js'
 import { formatClock, formatDuration } from './titles.js'
@@ -208,15 +208,23 @@ function callout(title, label, body, placeholder) {
   return [`> [!${title}] ${label}`, ...lines].join('\n')
 }
 
+function obsidianConfigDir() {
+  if (process.env.OBSIDIAN_CONFIG_DIR) return process.env.OBSIDIAN_CONFIG_DIR
+  if (process.platform === 'win32') return join(process.env.APPDATA || join(homedir(), 'AppData', 'Roaming'), 'obsidian')
+  if (process.platform === 'darwin') return join(homedir(), 'Library', 'Application Support', 'obsidian')
+  return join(process.env.XDG_CONFIG_HOME || join(homedir(), '.config'), 'obsidian')
+}
+
 function resolveVaultRoot(noteDir) {
   try {
-    const appData = process.env.APPDATA || join(homedir(), 'AppData', 'Roaming')
-    const config = JSON.parse(readFileSync(join(appData, 'obsidian', 'obsidian.json'), 'utf8'))
+    const config = JSON.parse(readFileSync(join(obsidianConfigDir(), 'obsidian.json'), 'utf8'))
     const target = noteDir.toLowerCase().replace(/[\\/]+$/, '')
     for (const vault of Object.values(config.vaults || {})) {
       const root = String(vault.path || '').replace(/[\\/]+$/, '')
       if (!root) continue
-      if (target === root.toLowerCase() || target.startsWith(root.toLowerCase() + '\\')) return root
+      if (target === root.toLowerCase()) return root
+      // 分隔符按平台取：macOS 的路径是 /，用 \ 拼接会永远匹配不上
+      if (target.startsWith(root.toLowerCase() + sep)) return root
     }
   } catch {
     /* 没装 Obsidian，或没有配置 */

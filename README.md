@@ -63,7 +63,7 @@ The note follows the video, not a template: uploader chapters when they exist, o
 | --- | --- | --- |
 | `noteDir` | none, required | root folder for notes, usually an Obsidian folder |
 | `transcriptDirName` | `字幕原始档` | subfolder for transcripts, inside `noteDir` |
-| `asrPython` | `~/.dsh/bilibili-noter/asr/.venv/Scripts/python.exe` | python that has faster-whisper |
+| `asrPython` | `~/.dsh/bilibili-noter/asr/.venv/Scripts/python.exe` (Windows) / `.../bin/python` (macOS, Linux) | python that has faster-whisper |
 | `asrModel` | `~/.dsh/bilibili-noter/asr/model` | Whisper model directory |
 | `asrDropMedia` | `true` | delete the downloaded video once transcribed |
 | `mediaQuality` | `32` | download quality; 32 is 360p, the lowest anonymous stream with audio |
@@ -84,6 +84,19 @@ $env:HF_HUB_DISABLE_XET = '1'
 & "$asr\.venv\Scripts\python.exe" -c "from huggingface_hub import snapshot_download as d; print(d('Systran/faster-whisper-small'))"
 # copy the printed snapshot directory to $asr\model
 ```
+
+On macOS or Linux the same thing with `bin/python` instead of `Scripts\python.exe`:
+
+```bash
+asr="$HOME/.dsh/bilibili-noter/asr"
+python3 -m venv "$asr/.venv"
+"$asr/.venv/bin/python" -m pip install faster-whisper==1.2.1 av==15.1.0 ctranslate2==4.8.3 huggingface_hub
+export HF_ENDPOINT='https://hf-mirror.com' HF_HUB_DISABLE_XET=1
+"$asr/.venv/bin/python" -c "from huggingface_hub import snapshot_download as d; print(d('Systran/faster-whisper-small'))"
+# copy the printed snapshot directory to $asr/model
+```
+
+`ctranslate2` ships macOS wheels for arm64 only; on an Intel Mac pin an older release or use another ASR backend.
 
 Check it with `node tools/asr-test.mjs`, which downloads and transcribes one short video end to end.
 
@@ -123,7 +136,7 @@ node tools/asr-test.mjs   [BV id]     # real download and transcription
 
 ## Limits
 
-- Windows only: downloads go through `curl.exe`, and the speech environment is looked up at Windows paths.
+- Cross-platform, but the speech environment has to be set up per machine; macOS and Linux need `pip`, not the bundled Windows python.
 - Whisper mis-hears names and jargon; the note says so at the top.
 - The download is a 360p video rather than bare audio, because anonymous Bilibili DASH audio tracks need a login.
 - DSH must be running; this is a resident plugin.
@@ -140,7 +153,7 @@ Notes and transcripts stay where they are. The speech environment under `~/.dsh/
 
 - DSH tested on `0.2.1-rc.3`
 - Node `>=22`
-- Windows x64
+- macOS (arm64) / Windows x64; the plugin itself is platform-neutral — `curl` and the virtualenv layout are resolved per OS
 
 ## License
 
@@ -213,7 +226,7 @@ BV 号 → 360p 下载 → 本地转写（视频转完即删） → 模型 → �
 | --- | --- | --- |
 | `noteDir` | 无，必填 | 笔记根目录，通常是一个 Obsidian 文件夹 |
 | `transcriptDirName` | `字幕原始档` | 逐字稿子目录，位于 `noteDir` 下 |
-| `asrPython` | `~/.dsh/bilibili-noter/asr/.venv/Scripts/python.exe` | 装了 faster-whisper 的 python |
+| `asrPython` | `~/.dsh/bilibili-noter/asr/.venv/Scripts/python.exe`（Windows）/ `.../bin/python`（macOS、Linux） | 装了 faster-whisper 的 python |
 | `asrModel` | `~/.dsh/bilibili-noter/asr/model` | Whisper 模型目录 |
 | `asrDropMedia` | `true` | 转写完删掉下载的视频 |
 | `mediaQuality` | `32` | 下载画质；32 是 360p，匿名可用里最低的带声音质 |
@@ -234,6 +247,19 @@ $env:HF_HUB_DISABLE_XET = '1'
 & "$asr\.venv\Scripts\python.exe" -c "from huggingface_hub import snapshot_download as d; print(d('Systran/faster-whisper-small'))"
 # 把打印出来的快照目录复制成 $asr\model
 ```
+
+macOS / Linux 把 `Scripts\python.exe` 换成 `bin/python` 即可：
+
+```bash
+asr="$HOME/.dsh/bilibili-noter/asr"
+python3 -m venv "$asr/.venv"
+"$asr/.venv/bin/python" -m pip install faster-whisper==1.2.1 av==15.1.0 ctranslate2==4.8.3 huggingface_hub
+export HF_ENDPOINT='https://hf-mirror.com' HF_HUB_DISABLE_XET=1
+"$asr/.venv/bin/python" -c "from huggingface_hub import snapshot_download as d; print(d('Systran/faster-whisper-small'))"
+# 把打印出来的快照目录复制成 $asr/model
+```
+
+`ctranslate2` 的 macOS 轮子只有 arm64；Intel Mac 上需要降版本或换别的语音识别后端。
 
 用 `node tools/asr-test.mjs` 验证：它会下载并转写一条短视频，端到端跑一遍。
 
@@ -273,7 +299,7 @@ node tools/asr-test.mjs   [BV 号]     # 真实下载与转写
 
 ## 限制
 
-- 只支持 Windows：下载走 `curl.exe`，语音环境按 Windows 路径查找。
+- 跨平台，但语音环境得在每台机器上装一遍；macOS / Linux 用系统 python 建 venv，不走 Windows 自带的那个。
 - Whisper 会听错人名和术语，笔记开头有标注。
 - 下载的是 360p 视频而不是纯音频：匿名状态下 B 站 DASH 音轨需要登录。
 - 需要 DSH 处于运行状态，这是常驻插件。
@@ -290,7 +316,7 @@ dsh plugin --profile <profile> remove dsh-bilibili-noter
 
 - DSH 在 `0.2.1-rc.3` 上测过
 - Node `>=22`
-- Windows x64
+- macOS（arm64）/ Windows x64；插件本体不依赖平台，`curl` 与虚拟环境布局按系统自动选择
 
 ## 许可
 
