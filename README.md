@@ -1,21 +1,25 @@
 # dsh-bilibili-noter
 
-> 粘贴一个 B 站 BV 号，得到一篇按视频自身讲解结构写成的 Obsidian 笔记。
-
-只做一件事，把这条链路做到能天天用：
+> 把 B 站视频变成你 Obsidian 里的一篇结构化笔记——一条从「看」到「存」的完整工作流。
 
 ```
 粘贴 BV 号 → 下载视频（360p，只为取声音） → 本地 faster-whisper 落逐字稿
           → LLM 读逐字稿 → 按视频的章节结构写成 Obsidian 笔记
+          → 落到你的 vault，逐字稿双链可回查
 ```
 
 不登录 B 站账号、不上传音频、不依赖站方字幕，也不需要 ffmpeg。
+
+这个仓库分发的是**一条聚合工作流**：三个插件配合，把「B 站看视频」和「Obsidian 存知识」接成一条线——
+`dsh-bilibili-noter` 负责内容加工，`vendor/` 里的两个 Obsidian 插件（MIT，原样搬运）负责落盘与仓库管理。
+装一个仓库，就能跑通全程。
 
 ---
 
 ## 目录
 
 - [它解决什么问题](#它解决什么问题)
+- [整条工作流长什么样](#整条工作流长什么样)
 - [安装](#安装)
 - [配置](#配置)
 - [使用](#使用)
@@ -37,6 +41,25 @@ B 站知识类视频的内容基本只在讲解语音里：
 - **简介/章节**：只能告诉你「讲了什么主题」。
 
 所以真正的解法是把声音变成文字。本插件下载音频、在本机跑 Whisper 模型转写，再把逐字稿交给模型整理成笔记。
+
+---
+
+## 整条工作流长什么样
+
+| 环节 | 谁负责 | 产物 |
+| --- | --- | --- |
+| 认出视频 | `dsh-bilibili-noter` | 标题 / 简介 / 时长 / UP 主 / 章节 / UP 置顶评论 |
+| 把讲解变成文字 | 本机 faster-whisper | 带时间戳的逐字稿 |
+| 整理成笔记 | 你的模型 + 本插件 | 「摘要 + 知识地图 + 按视频章节分节」的 Markdown |
+| 落进 vault | 本插件（直接写盘）/ `vendor/dsh-obsidian`（可选） | 笔记 + 逐字稿双链 |
+| 管理仓库 | `vendor/dsh-obsidian-skills`（可选） | 让 agent 用 Obsidian 技能整理、双链、Bases |
+
+前两步是本插件独立完成的；后两步**可以直接写文件**，也可以用仓库 `vendor/` 里那两个 Obsidian 插件来管——
+它们是原样搬运的 MIT 上游包，跟着本仓库一起分发，所以「装一个仓库就有一条完整流水线」。
+
+> 顺带一提：这类「一套能复现的环境」正是 [dsh-customizer](https://github.com/Aoligei43211/dsh-customizer) 在解决的事。
+> 它把插件、配置、验收步骤打包成一个可安装的 bundle，换机器时让 agent 自己按步骤装好，而不是照着 README 手抄命令。
+> 本仓库就是用它装起来的。
 
 ---
 
@@ -90,7 +113,15 @@ node D:\project\dsh-bilibili-noter\scripts\install.mjs
 ```powershell
 git clone https://github.com/Aoligei43211/dsh-bilibili-noter.git D:\project\dsh-bilibili-noter
 dsh plugin --profile desktop add link:D:\project\dsh-bilibili-noter
+
+# 可选：一起装仓库里带的两个 Obsidian 插件（MIT，原样搬运），让 agent 也能直接管 vault
+dsh plugin --profile desktop add link:D:\project\dsh-bilibili-noter\vendor\dsh-obsidian
+dsh plugin --profile desktop add link:D:\project\dsh-bilibili-noter\vendor\dsh-obsidian-skills
 ```
+
+> `vendor/` 那两个是可选的：只装主插件也能把笔记写成 `.md` 放进目录，只是 agent 手里没有 Obsidian 工具。
+> 如果 profile 里已经从 npm 装过同名包（`dsh-obsidian` / `dsh-obsidian-skills`），**别重复装 vendor 版**，id 会撞。
+> 只想用 Obsidian 工具直接管 vault 的话，把配置项 `writer` 改成 `obsidian` 即可。
 
 然后在**仓库里的 `cordis.patch.yml`** 改这一行（这份 patch 会被 profile 自动加载，插件的默认配置就来自这里）：
 
@@ -288,6 +319,9 @@ dsh-bilibili-noter/
 ├── scripts/
 │   ├── transcribe.py     # faster-whisper 转写脚本
 │   └── install.mjs       # 可选：复制到 ~/.dsh/plugins 并打印安装命令
+├── vendor/               # 随仓库分发的第三方插件（MIT，原样搬运，可选装）
+│   ├── dsh-obsidian/       # 让 agent 直接读写 Obsidian 仓库
+│   └── dsh-obsidian-skills/# Obsidian 相关 agent 技能
 ├── tools/*.mjs           # 自检
 └── locale/{zh,en}.json
 ```
@@ -297,8 +331,10 @@ dsh-bilibili-noter/
 ## 致谢
 
 - 转写用 [faster-whisper](https://github.com/SYSTRAN/faster-whisper)，模型来自 [Systran/faster-whisper-small](https://huggingface.co/Systran/faster-whisper-small)。
+- `vendor/dsh-obsidian` 来自 [mingzeng21/dsh-obsidian](https://github.com/mingzeng21/dsh-obsidian)（MIT）。
+- `vendor/dsh-obsidian-skills` 来自 [stevenjj33/dsh-obsidian-skills](https://github.com/stevenjj33/dsh-obsidian-skills)（MIT）。
 - 打包与部署范式来自 [dsh-customizer](https://github.com/Aoligei43211/dsh-customizer)。
 
 ## License
 
-MIT
+MIT。`vendor/` 下的两个插件各自保留上游 LICENSE（同为 MIT）。
