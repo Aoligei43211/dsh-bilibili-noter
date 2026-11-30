@@ -1,0 +1,11 @@
+{
+  "meta": {
+    "title": "Bilibili Video Notes",
+    "description": "Paste a BV id → download the video → transcribe it locally with faster-whisper → write an Obsidian note that follows the video's own structure."
+  },
+  "entry": "Bili Notes",
+  "panel": {
+    "title": "Bilibili video notes",
+    "subtitle": "Paste a BV id: download, transcribe locally, write the note"
+  }
+}

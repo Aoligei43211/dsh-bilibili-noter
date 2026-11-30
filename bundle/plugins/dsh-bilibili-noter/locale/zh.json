@@ -1,0 +1,11 @@
+{
+  "meta": {
+    "title": "B站视频笔记",
+    "description": "粘贴 BV 号 → 下载视频 → 本地 faster-whisper 转写 → 按视频自身结构生成 Obsidian 笔记。"
+  },
+  "entry": "B站笔记",
+  "panel": {
+    "title": "B站视频笔记",
+    "subtitle": "粘贴 BV 号：下载视频 · 本地识别 · 生成笔记"
+  }
+}

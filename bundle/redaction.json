@@ -1,0 +1,30 @@
+{
+  "format": "dsh-redaction/v1",
+  "appliedAt": "2026-11-30T18:05:00+08:00",
+  "method": "规则扫描 + 人工审阅",
+  "scanned": {
+    "files": 47,
+    "sources": [
+      "bundle.json",
+      "manifest.json",
+      "plugins.lock.json",
+      "procedure.md",
+      "verify.md",
+      "failure-notes.md",
+      "plugins/**"
+    ]
+  },
+  "removedCategories": [
+    "exported-machine-absolute-path"
+  ],
+  "keptCategories": ["decision", "pitfall"],
+  "overrides": [
+    {
+      "file": "plugins/dsh-bilibili-noter/cordis.patch.yml",
+      "note": "导出时把 noteDir 改成占位值 D:\\Notes\\B站视频笔记；实际部署由 procedure.md 第 4 步现场问"
+    }
+  ],
+  "reviewedBy": "Aoligei43211 (agent)",
+  "reviewedAt": "2026-11-30T18:05:00+08:00",
+  "note": "包内不含会话导出、不含账号、不含导出机的 vault 路径。三个插件的源码均为 UTF-8，中文注释保留。"
+}

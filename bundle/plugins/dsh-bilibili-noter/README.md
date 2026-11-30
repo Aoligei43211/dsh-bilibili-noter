@@ -1,0 +1,259 @@
+# dsh-bilibili-noter
+
+Turn a Bilibili video into a structured Obsidian note — paste a BV id, get a note that follows the video's own lesson structure.
+
+`dsh-bilibili-noter` is the content half of a small workflow: fetch the video, transcribe it locally, read the transcript, write the note. The two Obsidian plugins vendored under `vendor/` take care of the last mile into your vault.
+
+## Install
+
+```bash
+dsh plugin --profile <profile> add github:Aoligei43211/dsh-bilibili-noter
+```
+
+Then set `noteDir` in the repo's `cordis.patch.yml` to a folder you own and restart DSH.
+
+Nothing else is required: zero npm dependencies, no other DSH plugin, no ffmpeg. Local speech recognition needs a one-time Python environment — see [Speech recognition](#speech-recognition).
+
+## The pipeline
+
+Five steps, two of them optional to you.
+
+| Step | Who does it | Output |
+| --- | --- | --- |
+| identify the video | this plugin, Bilibili's public API | title, description, duration, uploader, chapters, uploader's pinned comment |
+| turn speech into text | local faster-whisper | timestamped transcript |
+| organize it | your model | summary, knowledge map, sections in the video's order |
+| write it into the vault | this plugin, or `vendor/dsh-obsidian` | note plus a wikilink to the transcript |
+| manage the vault | `vendor/dsh-obsidian-skills` | Obsidian skills for linking, bases, reorganising |
+
+Steps one to three need only this plugin. Steps four and five fall back to plain file writes unless you install the vendored Obsidian plugins.
+
+## The workflow, in full
+
+Paste a BV id. The plugin downloads the 360p stream for its audio, runs Whisper on this machine, writes the transcript next to the note it then generates. Everything is anonymous: no Bilibili account, no audio upload, no dependence on the site's subtitles, which are empty for most videos anyway.
+
+```
+BV id → 360p download → local transcription (video deleted right after) → model → note + transcript
+```
+
+The note follows the video, not a template: uploader chapters when they exist, otherwise sections cut from the transcript's own order. A marker at the top of the note says the source was speech recognition, because names may be mis-heard.
+
+## Configuration
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `noteDir` | none, required | root folder for notes, usually an Obsidian folder |
+| `transcriptDirName` | `字幕原始档` | subfolder for transcripts, inside `noteDir` |
+| `asrPython` | `~/.dsh/bilibili-noter/asr/.venv/Scripts/python.exe` | python that has faster-whisper |
+| `asrModel` | `~/.dsh/bilibili-noter/asr/model` | Whisper model directory |
+| `asrDropMedia` | `true` | delete the downloaded video once transcribed |
+| `mediaQuality` | `32` | download quality; 32 is 360p, the lowest anonymous stream with audio |
+| `provider` / `model` | `null` | LLM route; null follows the DSH default model |
+| `writer` | `fs` | `fs` writes files directly, `obsidian` goes through `dsh-obsidian` |
+
+## Speech recognition
+
+One-time setup, about 460 MB of model plus a virtualenv. On CPU the transcription runs at roughly a third of the audio's length.
+
+```powershell
+$asr = "$env:USERPROFILE\.dsh\bilibili-noter\asr"
+& "$env:USERPROFILE\.dsh\dsh-runtimes\dsh-next-primary-runtime\dependencies\python\python.exe" -m venv "$asr\.venv"
+& "$asr\.venv\Scripts\python.exe" -m pip install faster-whisper==1.2.1 av==15.1.0 ctranslate2==4.8.3 huggingface_hub
+
+$env:HF_ENDPOINT = 'https://hf-mirror.com'
+$env:HF_HUB_DISABLE_XET = '1'
+& "$asr\.venv\Scripts\python.exe" -c "from huggingface_hub import snapshot_download as d; print(d('Systran/faster-whisper-small'))"
+# copy the printed snapshot directory to $asr\model
+```
+
+Check it with `node tools/asr-test.mjs`, which downloads and transcribes one short video end to end.
+
+## Vendored plugins
+
+`vendor/` carries two MIT packages from upstream, unmodified, with their licenses:
+
+| Directory | Upstream | Why it is here |
+| --- | --- | --- |
+| `dsh-obsidian` | mingzeng21 | lets the agent read and write the vault directly |
+| `dsh-obsidian-skills` | stevenjj33 | Obsidian skills for the agent |
+
+Install them only if you want the agent to manage the vault with tools instead of plain file writes. Do not install them twice: if your profile already has the npm packages, the vendored copies collide.
+
+```bash
+dsh plugin --profile <profile> add link:<repo>/vendor/dsh-obsidian
+dsh plugin --profile <profile> add link:<repo>/vendor/dsh-obsidian-skills
+```
+
+## What the plugin does not do
+
+No account, no cookies, no danmaku, no ordinary comments, no view history. It does not watch what you are doing: there is no window listener and no background polling, a task starts only when you ask for one. It does not overwrite an existing note — the same BV id is processed once, and later requests return the note that already exists.
+
+## Shipping the environment
+
+[dsh-customizer](https://github.com/Aoligei43211/dsh-customizer) is the other half: it packages a working DSH setup into an installable bundle, so the next machine gets the same plugins and the same verification steps instead of a list of commands. This repository is installed that way.
+
+## Verify
+
+```bash
+node tools/contract-test.mjs          # tool contract and output schema
+node tools/client-contract-test.mjs   # client module, inject, slot, panel colors
+node tools/notes-test.mjs             # note pipeline with a fake model
+node tools/selftest.mjs   [BV id]     # Bilibili API and transcript assembly
+node tools/asr-test.mjs   [BV id]     # real download and transcription
+```
+
+## Limits
+
+- Windows only: downloads go through `curl.exe`, and the speech environment is looked up at Windows paths.
+- Whisper mis-hears names and jargon; the note says so at the top.
+- The download is a 360p video rather than bare audio, because anonymous Bilibili DASH audio tracks need a login.
+- DSH must be running; this is a resident plugin.
+
+## Uninstall
+
+```bash
+dsh plugin --profile <profile> remove dsh-bilibili-noter
+```
+
+Notes and transcripts stay where they are. The speech environment under `~/.dsh/bilibili-noter/asr` also stays; delete that directory yourself if you want it gone.
+
+## Compatibility
+
+- DSH tested on `0.2.1-rc.3`
+- Node `>=22`
+- Windows x64
+
+## License
+
+MIT. The packages under `vendor/` keep their own upstream MIT licenses.
+
+---
+
+# 中文版
+
+把 B 站视频变成你 Obsidian 里的一篇结构化笔记 —— 粘贴一个 BV 号，得到一篇跟着视频本身讲解顺序写成的笔记。
+
+`dsh-bilibili-noter` 是这条小工作流的内容半程：取视频、本地转写、读逐字稿、写笔记。落到 vault 的最后一步，交给 `vendor/` 下随仓库分发的两个 Obsidian 插件。
+
+## 安装
+
+```bash
+dsh plugin --profile <profile> add github:Aoligei43211/dsh-bilibili-noter
+```
+
+然后把仓库里 `cordis.patch.yml` 的 `noteDir` 改成你自己的目录，重启 DSH。
+
+除此之外什么都不用：零 npm 依赖、不依赖别的 DSH 插件、不需要 ffmpeg。只有本地语音识别要一次性装环境，见[语音识别](#语音识别)。
+
+## 流水线
+
+五步，其中两步对你是可选的。
+
+| 环节 | 谁来做 | 产物 |
+| --- | --- | --- |
+| 认出视频 | 本插件，B 站公开接口 | 标题、简介、时长、UP 主、章节、UP 主置顶评论 |
+| 把语音变成文字 | 本地 faster-whisper | 带时间戳的逐字稿 |
+| 整理成笔记 | 你的模型 | 摘要、知识地图、按视频顺序分的小节 |
+| 写进 vault | 本插件，或 `vendor/dsh-obsidian` | 笔记，外加指向逐字稿的双链 |
+| 管理仓库 | `vendor/dsh-obsidian-skills` | 给 agent 用的 Obsidian 技能 |
+
+前三步只要本插件。后两步默认就是直接写文件，除非你装了随仓库分发的 Obsidian 插件。
+
+## 整条工作流
+
+粘贴一个 BV 号。插件下载 360p 流（只为取声），在本机跑 Whisper，把逐字稿写在同目录，再生成笔记。全程匿名：不登录 B 站、不上传音频、不依赖站方字幕 —— 而站方字幕对绝大多数视频本来就是空的。
+
+```
+BV 号 → 360p 下载 → 本地转写（视频转完即删） → 模型 → 笔记 + 逐字稿
+```
+
+笔记跟着视频走，不套模板：有 UP 主章节就用章节，没有就按逐字稿的讲解顺序切小节。笔记开头会标明来源是语音识别，因为人名可能听错。
+
+## 配置
+
+| 字段 | 默认值 | 含义 |
+| --- | --- | --- |
+| `noteDir` | 无，必填 | 笔记根目录，通常是一个 Obsidian 文件夹 |
+| `transcriptDirName` | `字幕原始档` | 逐字稿子目录，位于 `noteDir` 下 |
+| `asrPython` | `~/.dsh/bilibili-noter/asr/.venv/Scripts/python.exe` | 装了 faster-whisper 的 python |
+| `asrModel` | `~/.dsh/bilibili-noter/asr/model` | Whisper 模型目录 |
+| `asrDropMedia` | `true` | 转写完删掉下载的视频 |
+| `mediaQuality` | `32` | 下载画质；32 是 360p，匿名可用里最低的带声音质 |
+| `provider` / `model` | `null` | 模型路由；null 跟随 DSH 默认模型 |
+| `writer` | `fs` | `fs` 直接写文件，`obsidian` 走 `dsh-obsidian` |
+
+## 语音识别
+
+一次性配置，约 460 MB 模型加一个虚拟环境。CPU 上转写速度约为音频时长的三分之一。
+
+```powershell
+$asr = "$env:USERPROFILE\.dsh\bilibili-noter\asr"
+& "$env:USERPROFILE\.dsh\dsh-runtimes\dsh-next-primary-runtime\dependencies\python\python.exe" -m venv "$asr\.venv"
+& "$asr\.venv\Scripts\python.exe" -m pip install faster-whisper==1.2.1 av==15.1.0 ctranslate2==4.8.3 huggingface_hub
+
+$env:HF_ENDPOINT = 'https://hf-mirror.com'
+$env:HF_HUB_DISABLE_XET = '1'
+& "$asr\.venv\Scripts\python.exe" -c "from huggingface_hub import snapshot_download as d; print(d('Systran/faster-whisper-small'))"
+# 把打印出来的快照目录复制成 $asr\model
+```
+
+用 `node tools/asr-test.mjs` 验证：它会下载并转写一条短视频，端到端跑一遍。
+
+## 随仓库分发的插件
+
+`vendor/` 里是两个上游 MIT 包，原样搬运、未作修改，各自保留许可证。
+
+| 目录 | 上游 | 为什么在这里 |
+| --- | --- | --- |
+| `dsh-obsidian` | mingzeng21 | 让 agent 直接读写 vault |
+| `dsh-obsidian-skills` | stevenjj33 | 给 agent 用的 Obsidian 技能 |
+
+只有当你希望 agent 用工具（而不是直接写文件）管理 vault 时才需要装。别装两遍：profile 里已经有 npm 版的同名包时，vendor 这份会撞 id。
+
+```bash
+dsh plugin --profile <profile> add link:<仓库路径>/vendor/dsh-obsidian
+dsh plugin --profile <profile> add link:<仓库路径>/vendor/dsh-obsidian-skills
+```
+
+## 插件不做什么
+
+不碰账号、不碰 Cookie、不取弹幕、不取普通评论、不看观看历史。它也不盯着你在干什么：没有窗口监听，没有后台轮询，只有你明确要求时才启动任务。它不覆盖已有笔记 —— 同一个 BV 号只处理一次，之后再来只会返回已经存在的那篇。
+
+## 把环境一起搬走
+
+[dsh-customizer](https://github.com/Aoligei43211/dsh-customizer) 是另一半：它把一套能用的 DSH 打包成可安装的 bundle，换机器时拿到的是同样的插件和同样的验收步骤，而不是一页命令清单。本仓库就是这么装起来的。
+
+## 自检
+
+```bash
+node tools/contract-test.mjs          # 工具契约与输出 schema
+node tools/client-contract-test.mjs   # 页面模块、inject、槽位、面板配色
+node tools/notes-test.mjs             # 用假模型跑笔记流水线
+node tools/selftest.mjs   [BV 号]     # B 站接口与逐字稿拼装
+node tools/asr-test.mjs   [BV 号]     # 真实下载与转写
+```
+
+## 限制
+
+- 只支持 Windows：下载走 `curl.exe`，语音环境按 Windows 路径查找。
+- Whisper 会听错人名和术语，笔记开头有标注。
+- 下载的是 360p 视频而不是纯音频：匿名状态下 B 站 DASH 音轨需要登录。
+- 需要 DSH 处于运行状态，这是常驻插件。
+
+## 卸载
+
+```bash
+dsh plugin --profile <profile> remove dsh-bilibili-noter
+```
+
+笔记和逐字稿原样留在磁盘上。`~/.dsh/bilibili-noter/asr` 下的语音环境也不会删，想清理自己删那个目录。
+
+## 兼容性
+
+- DSH 在 `0.2.1-rc.3` 上测过
+- Node `>=22`
+- Windows x64
+
+## 许可
+
+MIT。`vendor/` 下的两个包各自保留上游的 MIT 许可。

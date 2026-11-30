@@ -1,0 +1,19 @@
+# dsh-bilibili-noter 的 bundle patch：把 host 插件行插入 profile 的插件清单。
+# 安装后自动应用；不要在 profile patch 里重复 insert 同一 id。
+#
+# 配置（改完需重启 DSH）：
+#   noteDir           笔记根目录（必填）
+#   transcriptDirName 逐字稿子目录名（默认「字幕原始档」）
+#   asrPython         faster-whisper 的 python，留空用 <状态目录>/asr/.venv\Scripts\python.exe
+#   asrModel          模型目录，留空用 <状态目录>/asr/model
+#   asrDropMedia      转写后是否删掉下载的视频（默认 true）
+#   mediaQuality      下载画质，默认 32（360p，匿名可用里最低的带声画质）
+#   provider / model  LLM 提供方，留空跟随 DSH 默认模型
+#
+# 【本包内】noteDir 是占位值，部署时由 procedure.md 第 4 步现场问接收方；
+# 改成真实目录后重启 DSH 才会生效。留空会让插件报「noteDir 不能为空」并停用（不拖垮宿主）。
+- insert:
+    - id: bilibili-noter
+      name: dsh-bilibili-noter
+      config:
+        noteDir: 'D:\Notes\B站视频笔记'

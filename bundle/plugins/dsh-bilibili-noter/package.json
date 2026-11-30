@@ -1,0 +1,36 @@
+{
+  "name": "dsh-bilibili-noter",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "B站视频笔记：粘贴 BV 号 → 下载视频 → 本地 faster-whisper 转写 → LLM 按视频自身结构生成 Obsidian 笔记。",
+  "keywords": ["dsh", "dsh-plugin", "bilibili", "whisper", "obsidian", "notes"],
+  "license": "MIT",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "lib",
+    "scripts",
+    "tools",
+    "vendor",
+    "locale",
+    "icon.svg",
+    "cordis.patch.yml",
+    "README.md",
+    "LICENSE"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web"
+    }
+  }
+}

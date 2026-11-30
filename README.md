@@ -6,6 +6,25 @@ Turn a Bilibili video into a structured Obsidian note — paste a BV id, get a n
 
 ## Install
 
+Two ways in. Pick by how much you want the agent to do for you.
+
+### Install as a bundle (recommended)
+
+`bundle/` in this repo is a `dsh-bundle/v1` package: the plugin plus the two vendored Obsidian plugins, a version lock, a step-by-step procedure, an acceptance checklist and the pitfalls from every crash this thing had.
+
+```bash
+git clone https://github.com/Aoligei43211/dsh-bilibili-noter.git
+dsh plugin --profile <profile> add github:Aoligei43211/dsh-customizer   # the installer
+```
+
+Then hand the folder to [dsh-customizer](https://github.com/Aoligei43211/dsh-customizer) and say:
+
+> install the bundle at `dsh-bilibili-noter/bundle`
+
+It runs preflight, installs into a fresh `clone-*` profile instead of overwriting yours, installs by tier, asks you for `noteDir`, and ends with a receipt you can read. Details in [`bundle/procedure.md`](bundle/procedure.md).
+
+### Install the plugin directly
+
 ```bash
 dsh plugin --profile <profile> add github:Aoligei43211/dsh-bilibili-noter
 ```
@@ -136,6 +155,25 @@ MIT. The packages under `vendor/` keep their own upstream MIT licenses.
 `dsh-bilibili-noter` 是这条小工作流的内容半程：取视频、本地转写、读逐字稿、写笔记。落到 vault 的最后一步，交给 `vendor/` 下随仓库分发的两个 Obsidian 插件。
 
 ## 安装
+
+两条路，按你希望 agent 帮你做多少来选。
+
+### 装 bundle（推荐）
+
+仓库里的 `bundle/` 就是一个 `dsh-bundle/v1` 配置包：主插件 + 两个 vendor Obsidian 插件、版本锁、逐步骤的安装流程、验收清单，以及这个插件踩过的所有坑。
+
+```bash
+git clone https://github.com/Aoligei43211/dsh-bilibili-noter.git
+dsh plugin --profile <profile> add github:Aoligei43211/dsh-customizer   # 安装器
+```
+
+然后把文件夹交给 [dsh-customizer](https://github.com/Aoligei43211/dsh-customizer)，说：
+
+> 装一下 `dsh-bilibili-noter/bundle` 这个包
+
+它会预检版本、装进**新建的** `clone-*` profile（不覆盖你现有的）、按 tier 分批装、现场问你 `noteDir`，最后给一份人话回执。细节见 [`bundle/procedure.md`](bundle/procedure.md)。
+
+### 直接装插件
 
 ```bash
 dsh plugin --profile <profile> add github:Aoligei43211/dsh-bilibili-noter

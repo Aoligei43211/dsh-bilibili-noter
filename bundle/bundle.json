@@ -1,0 +1,42 @@
+{
+  "format": "dsh-bundle/v1",
+  "name": "dsh-bilibili-noter",
+  "displayName": "B站视频 → Obsidian 笔记（含可选 Obsidian 插件）",
+  "version": "2.0.0",
+  "createdAt": "2026-11-30T18:05:00+08:00",
+  "author": "Aoligei43211",
+  "description": "把 B 站视频变成 Obsidian 笔记：粘贴 BV 号 → 下载 360p 视频 → 本地 faster-whisper 转写 → 模型按视频自身结构写笔记。本包自带主插件源码，并附两个可选的 Obsidian 插件（MIT，原样搬运）。",
+  "target": {
+    "dsh": "0.2.1-rc.3",
+    "dshRange": ">=0.1.5-rc.2 <0.3.0-0",
+    "os": "windows",
+    "arch": "x64",
+    "node": ">=22"
+  },
+  "source": {
+    "profile": "desktop",
+    "exportedAt": "2026-11-30T18:05:00+08:00",
+    "designSession": null,
+    "note": "由插件仓库自身导出；不带任何别的插件，也不带导出机的绝对路径"
+  },
+  "entry": {
+    "procedure": "procedure.md",
+    "verify": "verify.md",
+    "lock": "plugins.lock.json"
+  },
+  "siblings": ["dsh-customizer"],
+  "excluded": [
+    "credentials",
+    "sandbox-policy",
+    "approval-policy",
+    "sessions",
+    "memories",
+    "workspace-files",
+    "dsh-customizer",
+    "ffmpeg",
+    "asr-model",
+    "python-venv"
+  ],
+  "checksum": null,
+  "checksumNote": "刻意留空：zip 内含 bundle.json 本身，若把 zip 的 sha256 写回来会自相矛盾。"
+}

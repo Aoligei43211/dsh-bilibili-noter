@@ -1,0 +1,72 @@
+{
+  "format": "dsh-manifest/v1",
+  "profileBase": "web",
+  "bundles": [
+    {
+      "package": "dsh-bilibili-noter",
+      "spec": "file:./plugins/dsh-bilibili-noter",
+      "version": "2.0.0",
+      "enabled": true,
+      "tier": "core",
+      "why": "主插件：粘贴 BV 号 → 下载 → 本地转写 → 生成 Obsidian 笔记"
+    },
+    {
+      "package": "dsh-obsidian",
+      "spec": "file:./plugins/dsh-obsidian",
+      "version": "0.2.6",
+      "enabled": true,
+      "tier": "optional",
+      "why": "让 agent 直接读写 Obsidian vault；不装则主插件自己写文件"
+    },
+    {
+      "package": "dsh-obsidian-skills",
+      "spec": "file:./plugins/dsh-obsidian-skills",
+      "version": "0.2.2",
+      "enabled": true,
+      "tier": "optional",
+      "why": "Obsidian 相关 agent 技能；纯锦上添花"
+    }
+  ],
+  "configOverrides": [
+    {
+      "id": "bilibili-noter",
+      "set": {
+        "config": {
+          "noteDir": null,
+          "asrDropMedia": true,
+          "mediaQuality": 32
+        }
+      },
+      "mode": "prompt-recipient",
+      "why": "noteDir 必须现场问（通常是接收方的 Obsidian 目录）。asrDropMedia/mediaQuality 是默认推荐值，可保留"
+    },
+    {
+      "id": "obsidian",
+      "set": {
+        "config": {
+          "vaultPath": null
+        }
+      },
+      "mode": "prompt-recipient",
+      "why": "仅当装了 dsh-obsidian 时才有意义；vaultPath 必须现场填"
+    }
+  ],
+  "notIncluded": [
+    {
+      "item": "语音识别环境（Python venv + Whisper 模型）",
+      "why": "约 460 MB，且与机器相关；由 procedure.md 的第一步现场安装"
+    },
+    {
+      "item": "node_modules / 依赖锁",
+      "why": "三个插件都没有 npm 运行时依赖，装的是源码目录"
+    },
+    {
+      "item": "导出机的笔记目录与 ASR 路径",
+      "why": "noteDir / asrPython / asrModel 都是 prompt-recipient，现场问"
+    },
+    {
+      "item": "dsh-customizer",
+      "why": "它是部署工具本身，单独安装，不随包走"
+    }
+  ]
+}
