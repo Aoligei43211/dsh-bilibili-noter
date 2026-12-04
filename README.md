@@ -31,6 +31,14 @@ dsh plugin --profile <profile> add github:Aoligei43211/dsh-bilibili-noter
 
 No configuration is needed to try it: notes land in `~/Documents/B站视频笔记` (created on first run). To write into an Obsidian vault instead, set `noteDir` in the repo's `cordis.patch.yml` and restart DSH.
 
+### Install from the plugin index
+
+Turn on the experimental **自定义插件索引** bundle, open **发现**, add this source, then click install:
+
+```
+https://raw.githubusercontent.com/Aoligei43211/dsh-customizer/main/market/index.json
+```
+
 Nothing else is required: zero npm dependencies, no other DSH plugin, no ffmpeg. Local speech recognition needs a one-time Python environment — see [Speech recognition](#speech-recognition).
 
 ## The pipeline
@@ -193,6 +201,15 @@ dsh plugin --profile <profile> add github:Aoligei43211/dsh-bilibili-noter
 ```
 
 不用配任何东西就能试：笔记落在 `~/Documents/B站视频笔记`（首次运行自动建）。要写进 Obsidian 库，再把 `cordis.patch.yml` 的 `noteDir` 改成库里的目录，重启 DSH。
+
+### 从插件索引装
+
+打开实验性插件里的**自定义插件索引**，进**发现**，添加这个索引源，然后点安装：
+
+```
+https://raw.githubusercontent.com/Aoligei43211/dsh-customizer/main/market/index.json
+```
+
 
 除此之外什么都不用：零 npm 依赖、不依赖别的 DSH 插件、不需要 ffmpeg。只有本地语音识别要一次性装环境，见[语音识别](#语音识别)。
 
