@@ -4,6 +4,22 @@ Turn a Bilibili video into a structured Obsidian note — paste a BV id, get a n
 
 `dsh-bilibili-noter` is the content half of a small workflow: fetch the video, transcribe it locally, read the transcript, write the note. The two Obsidian plugins vendored under `vendor/` take care of the last mile into your vault.
 
+## Before you install
+
+The plugin itself has zero npm dependencies — install it and the panel opens. **Only the transcription step needs anything else**, and it fails loudly rather than silently:
+
+| Needed | Why | Where it comes from |
+| --- | --- | --- |
+| Python 3.10+ | runs the transcription script | DSH ships one at `~/.dsh/dsh-runtimes/dsh-next-primary-runtime/dependencies/python/python.exe` (Windows); macOS / Linux use `python3` |
+| `faster-whisper` 1.2.1 + `av` 15.1.0 + `ctranslate2` 4.8.3 | speech recognition on CPU | one venv, four `pip install` lines — [Speech recognition](#speech-recognition) |
+| `faster-whisper-small` weights (~460 MB) | the model itself | Hugging Face snapshot, `hf-mirror.com` works from mainland China |
+| `curl` | downloads the 360p stream Bilibili serves anonymously | built into Windows 10+, macOS and Linux |
+| Network to `bilibili.com` and `huggingface.co` | video metadata, media, model | — |
+
+**Not needed:** ffmpeg (faster-whisper reads the mp4 directly), a Bilibili account, any other DSH plugin, or any build step.
+
+If any of this is missing the panel says so before you paste a BV id, and the job stops with the missing path named.
+
 ## Install
 
 Two ways in. Pick by how much you want the agent to do for you.
@@ -174,6 +190,22 @@ MIT. The packages under `vendor/` keep their own upstream MIT licenses.
 把 B 站视频变成你 Obsidian 里的一篇结构化笔记 —— 粘贴一个 BV 号，得到一篇跟着视频本身讲解顺序写成的笔记。
 
 `dsh-bilibili-noter` 是这条小工作流的内容半程：取视频、本地转写、读逐字稿、写笔记。落到 vault 的最后一步，交给 `vendor/` 下随仓库分发的两个 Obsidian 插件。
+
+## 装之前先看
+
+插件本身零 npm 依赖，装上面板就能开。**只有「转写」这一步要额外东西**，而且缺了会当面说清楚，不会静默失败：
+
+| 需要 | 干什么用 | 从哪来 |
+| --- | --- | --- |
+| Python 3.10+ | 跑转写脚本 | Windows 用 DSH 自带的 `~/.dsh/dsh-runtimes/dsh-next-primary-runtime/dependencies/python/python.exe`；macOS / Linux 用 `python3` |
+| `faster-whisper` 1.2.1 + `av` 15.1.0 + `ctranslate2` 4.8.3 | CPU 上的语音识别 | 一个虚拟环境，四条 `pip install`，见[语音识别](#语音识别) |
+| `faster-whisper-small` 权重（约 460 MB） | 模型本体 | Hugging Face 快照，国内走 `hf-mirror.com` |
+| `curl` | 下载 B 站匿名给的 360p 流 | Windows 10+、macOS、Linux 都自带 |
+| 到 `bilibili.com`、`huggingface.co` 的网络 | 视频信息、媒体、模型 | — |
+
+**不需要**：ffmpeg（faster-whisper 直接读 mp4）、B 站账号、其它 DSH 插件、任何构建步骤。
+
+缺任何一项，面板会在你粘 BV 号之前就提示，任务也会指名缺的是哪个路径。
 
 ## 安装
 

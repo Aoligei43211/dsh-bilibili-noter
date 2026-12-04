@@ -62,6 +62,9 @@ window.__ModuleLoader__.load({
         recent: '最近生成',
         recentEmpty: '还没有生成过笔记',
         noteDir: '笔记目录',
+        asrWarnVenv: '本机语音识别没装，转写会失败。按 README「语音识别」一次性装好 faster-whisper 与模型。',
+        asrWarnModel: '语音识别模型没下载。把 faster-whisper-small 放到 {path}，或改 asrModel 指过去。',
+        asrWarnScript: '缺转写脚本 {path}：插件安装不完整，重装一次。',
         error: '出错了：{msg}'
       }
       const en = {
@@ -81,6 +84,9 @@ window.__ModuleLoader__.load({
         recent: 'Recent notes',
         recentEmpty: 'No notes yet',
         noteDir: 'Note folder',
+        asrWarnVenv: 'Local speech recognition is not installed; transcription will fail. Follow README → Speech recognition to set up faster-whisper and a model once.',
+        asrWarnModel: 'Speech recognition model is missing. Put faster-whisper-small at {path}, or point asrModel at yours.',
+        asrWarnScript: 'Transcription script missing at {path}: the install is incomplete, reinstall the plugin.',
         error: 'Failed: {msg}'
       }
 
@@ -99,6 +105,35 @@ window.__ModuleLoader__.load({
           if (vars) for (const [name, value] of Object.entries(vars)) text = text.replaceAll(`{${name}}`, String(value))
           return text
         }
+      }
+
+      /**
+       * 语音识别没就绪时，在点「生成」之前就说清楚缺什么。
+       * 一次只报第一件缺的事：python 没装时模型必然也没装，列两条只会让人以为要修两处。
+       */
+      function AsrWarning({ t, asr }) {
+        if (!asr || asr.ready !== false) return null
+        const first = (asr.missing || [])[0]
+        const key = first?.what === 'model' ? 'asrWarnModel' : first?.what === 'script' ? 'asrWarnScript' : 'asrWarnVenv'
+        return h(
+          'div',
+          {
+            style: {
+              display: 'flex',
+              gap: 8,
+              alignItems: 'flex-start',
+              padding: '9px 12px',
+              borderRadius: 8,
+              background: '#FFF6F8',
+              border: '1px solid #FFD3DE',
+              color: '#B23A5B',
+              fontSize: 12,
+              lineHeight: '17px'
+            }
+          },
+          h('span', { style: { flex: '0 0 auto', fontWeight: 700 } }, '!'),
+          h('span', { style: { flex: 1, minWidth: 0 } }, t(key, { path: first?.path || '' }))
+        )
       }
       function useLang(ctx) {
         const [lang, setLang] = useState(() => langOf(ctx))
@@ -352,6 +387,7 @@ window.__ModuleLoader__.load({
               )
             ),
             error ? h('div', { style: { fontSize: 12, color: '#D9486B' } }, t('error', { msg: error })) : null,
+            h(AsrWarning, { t, asr: state?.asr }),
             notice ? h('div', { style: { fontSize: 12, color: SKY } }, notice) : null,
             // 最近生成
             h('div', { style: { marginTop: 4 } },

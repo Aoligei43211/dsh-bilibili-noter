@@ -5,7 +5,7 @@
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { resolveConfig } from '../lib/config.js'
+import { resolveConfig, defaultNoteDir } from '../lib/config.js'
 import { makePaths } from '../lib/paths.js'
 import { formatDuration } from '../lib/titles.js'
 import { getView, getChapters, getUpperReply, getMediaUrl } from '../lib/bili-api.js'
@@ -25,14 +25,8 @@ async function main() {
   const paths = makePaths(config)
   check('config noteDir', config.noteDir === join(tmp, 'notes'))
   check('config mediaQuality', config.mediaQuality === 32)
-  check('config rejects empty noteDir', (() => {
-    try {
-      resolveConfig({})
-      return false
-    } catch {
-      return true
-    }
-  })())
+  // 空 noteDir 不再报错，回落到 <家目录>/Documents/B站视频笔记 —— 别人装完不改配置也能跑
+  check('config 空 noteDir 回落到家目录', resolveConfig({}).noteDir === defaultNoteDir())
 
   const view = await getView(bvid)
   check('getView', Boolean(view.bvid), `${view.title} / ${formatDuration(view.duration)} / ${view.up}`)
