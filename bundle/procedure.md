@@ -97,7 +97,7 @@ dsh plugin --profile <profile> add link:$HOME/.dsh/plugins/dsh-obsidian-skills
 
 只并 `manifest.configOverrides`，不要整文件覆盖：
 
-- `bilibili-noter.config.noteDir` —— **现场问用户**，通常是 `<Obsidian 仓库>/B站视频笔记`；留空会让插件报「noteDir 不能为空」并保持停用（不会拖垮宿主）。Windows 路径写反斜杠，macOS / Linux 写正斜杠。
+- `bilibili-noter.config.noteDir` —— **现场问用户**，通常是 `<Obsidian 仓库>/B站视频笔记`。留空不会报错，只会回落到 `<家目录>/Documents/B站视频笔记`（库外），所以这一步别省。Windows 路径写反斜杠，macOS / Linux 写正斜杠。
 - `obsidian.config.vaultPath` —— 装了 `dsh-obsidian` 才需要，同样现场问。
 
 **完成标准**

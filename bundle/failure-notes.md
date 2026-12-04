@@ -6,8 +6,9 @@
    主插件本身能加载、面板能开，但一跑任务就会报「本机语音识别环境没装好」。这是 `procedure.md` 第 2 步，别跳过。
    判断依据：`noter.log` 里写着 `asrReady=false`。
 
-2. **`noteDir` 留空会让插件保持停用。**
-   它报「noteDir 不能为空」并跳过自己——**不会**拖垮宿主，这是刻意的设计。填上目录再重启即可。
+2. **`noteDir` 留空不再让插件停用，但笔记不会进 Obsidian 库。**
+   留空时回落到 `<家目录>/Documents/B站视频笔记` 并自动建目录，功能全通，只是笔记落在库外。要让笔记进库，还是得现场问出库内目录并写上。
+   （2.0.0 之前的版本是直接报「noteDir 不能为空」并停用自己——不会拖垮宿主。）
 
 3. **vendor 的 Obsidian 插件不要和 npm 版同时装。**
    `dsh-obsidian` / `dsh-obsidian-skills` 的 loader id 是写死的，装两份会撞。profile 里已经有就先卸载旧的，或直接跳过 vendor 这两个。

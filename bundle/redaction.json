@@ -21,7 +21,7 @@
   "overrides": [
     {
       "file": "plugins/dsh-bilibili-noter/cordis.patch.yml",
-      "note": "导出时把 noteDir 改成占位值 D:\\Notes\\B站视频笔记；实际部署由 procedure.md 第 4 步现场问"
+      "note": "导出时把 noteDir 留空（回落到接收方的 <家目录>/Documents/B站视频笔记）；实际部署由 procedure.md 第 4 步现场问"
     }
   ],
   "reviewedBy": "Aoligei43211 (agent)",
