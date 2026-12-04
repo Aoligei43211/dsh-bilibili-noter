@@ -29,7 +29,7 @@ It runs preflight, installs into a fresh `clone-*` profile instead of overwritin
 dsh plugin --profile <profile> add github:Aoligei43211/dsh-bilibili-noter
 ```
 
-Then set `noteDir` in the repo's `cordis.patch.yml` to a folder you own and restart DSH.
+No configuration is needed to try it: notes land in `~/Documents/B站视频笔记` (created on first run). To write into an Obsidian vault instead, set `noteDir` in the repo's `cordis.patch.yml` and restart DSH.
 
 Nothing else is required: zero npm dependencies, no other DSH plugin, no ffmpeg. Local speech recognition needs a one-time Python environment — see [Speech recognition](#speech-recognition).
 
@@ -61,7 +61,7 @@ The note follows the video, not a template: uploader chapters when they exist, o
 
 | Field | Default | Meaning |
 | --- | --- | --- |
-| `noteDir` | none, required | root folder for notes, usually an Obsidian folder |
+| `noteDir` | `~/Documents/B站视频笔记` | root folder for notes; point it at an Obsidian folder to publish into a vault |
 | `transcriptDirName` | `字幕原始档` | subfolder for transcripts, inside `noteDir` |
 | `asrPython` | `~/.dsh/bilibili-noter/asr/.venv/Scripts/python.exe` (Windows) / `.../bin/python` (macOS, Linux) | python that has faster-whisper |
 | `asrModel` | `~/.dsh/bilibili-noter/asr/model` | Whisper model directory |
@@ -192,7 +192,7 @@ dsh plugin --profile <profile> add github:Aoligei43211/dsh-customizer   # 安装
 dsh plugin --profile <profile> add github:Aoligei43211/dsh-bilibili-noter
 ```
 
-然后把仓库里 `cordis.patch.yml` 的 `noteDir` 改成你自己的目录，重启 DSH。
+不用配任何东西就能试：笔记落在 `~/Documents/B站视频笔记`（首次运行自动建）。要写进 Obsidian 库，再把 `cordis.patch.yml` 的 `noteDir` 改成库里的目录，重启 DSH。
 
 除此之外什么都不用：零 npm 依赖、不依赖别的 DSH 插件、不需要 ffmpeg。只有本地语音识别要一次性装环境，见[语音识别](#语音识别)。
 
@@ -224,7 +224,7 @@ BV 号 → 360p 下载 → 本地转写（视频转完即删） → 模型 → �
 
 | 字段 | 默认值 | 含义 |
 | --- | --- | --- |
-| `noteDir` | 无，必填 | 笔记根目录，通常是一个 Obsidian 文件夹 |
+| `noteDir` | `~/Documents/B站视频笔记` | 笔记根目录；指向 Obsidian 库里的目录就能直接进库 |
 | `transcriptDirName` | `字幕原始档` | 逐字稿子目录，位于 `noteDir` 下 |
 | `asrPython` | `~/.dsh/bilibili-noter/asr/.venv/Scripts/python.exe`（Windows）/ `.../bin/python`（macOS、Linux） | 装了 faster-whisper 的 python |
 | `asrModel` | `~/.dsh/bilibili-noter/asr/model` | Whisper 模型目录 |
